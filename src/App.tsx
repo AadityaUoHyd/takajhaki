@@ -44,6 +44,9 @@ const Navbar: React.FC = () => {
 };
 
 function App() {
+  // Uncomment the line below to test Tailwind CSS
+  // return <TailwindTest />;
+  
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
