@@ -29,11 +29,11 @@ const SwipeCard: React.FC<SwipeCardProps> = ({ user, onSwipe }) => {
       dragConstraints={{ left: -200, right: 200 }}
       style={{ x, opacity }}
       onDragEnd={handleDragEnd}
-      className="border p-4 rounded shadow bg-white max-w-md mx-auto"
+      className="card max-w-md mx-auto"
     >
       <h2 className="text-xl font-bold">{user.fullName}</h2>
       {user.profileImageUrl ? (
-        <img src={user.profileImageUrl} alt={user.fullName} className="w-full h-64 object-cover" />
+        <img src={user.profileImageUrl} alt={user.fullName} className="w-full h-64 object-cover rounded-md" />
       ) : (
         <User2 className="w-full h-64 text-gray-500" />
       )}

@@ -8,7 +8,10 @@ import Chats from './pages/Chats';
 import Matches from './pages/Matches';
 import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
-import GoogleLoginButton from './components/Auth/GoogleLoginButton';
+import { User2 } from 'lucide-react';
+import { AuthProvider } from './context/AuthContext'; // Adjust path as needed
+import ForgotPassword from './components/Auth/ForgotPassword';
+import ResetPassword from './components/Auth/ResetPassword';
 
 const queryClient = new QueryClient();
 
@@ -18,43 +21,40 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 };
 
 const Navbar: React.FC = () => {
-  const { isLoggedIn, logout } = useAuth();
+  const { isLoggedIn, logout, user } = useAuth();
+  if (!isLoggedIn) return null;
+
   return (
-    <nav className="bg-gray-800 text-white p-4 flex justify-between">
-      <div className="flex gap-4">
+    <nav className="bg-gray-800 text-white p-4 flex justify-between items-center">
+      <div className="flex gap-4 items-center">
         <Link to="/" className="hover:underline">Home</Link>
-        {isLoggedIn && (
-          <>
-            <Link to="/profile" className="hover:underline">Profile</Link>
-            <Link to="/chats" className="hover:underline">Chats</Link>
-            <Link to="/matches" className="hover:underline">Matches</Link>
-          </>
-        )}
+        <Link to="/profile" className="hover:underline">Profile</Link>
+        <Link to="/chats" className="hover:underline">Chats</Link>
+        <Link to="/matches" className="hover:underline">Matches</Link>
       </div>
-      {isLoggedIn ? (
-        <button onClick={logout} className="bg-red-500 p-2 rounded">Logout</button>
-      ) : (
-        <div className="flex gap-4">
-          <Link to="/login" className="hover:underline">Login</Link>
-          <Link to="/register" className="hover:underline">Register</Link>
-        </div>
-      )}
+      <div className="flex items-center gap-4">
+        {user?.profileImageUrl ? (
+          <img src={user.profileImageUrl} alt="Profile" className="w-8 h-8 rounded-full" />
+        ) : (
+          <User2 className="w-8 h-8 text-white" />
+        )}
+        <button onClick={logout} className="btn btn-danger">Logout</button>
+      </div>
     </nav>
   );
 };
 
 function App() {
-  // Uncomment the line below to test Tailwind CSS
-  // return <TailwindTest />;
-  
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthProvider>
       <BrowserRouter>
         <Navbar />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/google-login" element={<GoogleLoginButton />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/chats" element={<ProtectedRoute><Chats /></ProtectedRoute>} />
@@ -62,6 +62,7 @@ function App() {
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       </BrowserRouter>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

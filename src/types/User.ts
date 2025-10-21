@@ -6,6 +6,7 @@ export interface User {
   profileImageUrl: string;
   extraImageUrls: string[];
   description: string;
+  maritalStatus: 'SINGLE' | 'MARRIED' | 'WIDOWED' | 'DIVORCED' | 'SEPARATED' | 'IN_A_RELATIONSHIP'|'ENGAGED'|'OPEN_RELATIONSHIP'|'COMPLICATED'|'PREFER_NOT_TO_SAY';
   currentCity: string;
   currentCountry: string;
   homeTown: string;
@@ -36,6 +37,7 @@ export interface LoginDto {
 export interface ProfileUpdateDto {
   fullName: string;
   description: string;
+  maritalStatus: 'SINGLE' | 'MARRIED' | 'WIDOWED' | 'DIVORCED' | 'SEPARATED' | 'IN_A_RELATIONSHIP'|'ENGAGED'|'OPEN_RELATIONSHIP'|'COMPLICATED'|'PREFER_NOT_TO_SAY';
   currentCity: string;
   currentCountry: string;
   homeTown: string;

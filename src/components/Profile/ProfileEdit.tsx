@@ -9,6 +9,7 @@ const ProfileEdit: React.FC = () => {
   const [formData, setFormData] = useState<ProfileUpdateDto>({
     fullName: '',
     description: '',
+    maritalStatus:'SINGLE',
     currentCity: '',
     currentCountry: '',
     homeTown: '',
@@ -28,6 +29,7 @@ const ProfileEdit: React.FC = () => {
       setFormData({
         fullName: user.fullName || '',
         description: user.description || '',
+        maritalStatus: user.maritalStatus || 'SINGLE',
         currentCity: user.currentCity || '',
         currentCountry: user.currentCountry || '',
         homeTown: user.homeTown || '',
@@ -83,6 +85,18 @@ const ProfileEdit: React.FC = () => {
       <input name="currentCountry" value={formData.currentCountry} onChange={handleChange} placeholder="Current Country" className="border p-2 mb-2 w-full" />
       <input name="homeTown" value={formData.homeTown} onChange={handleChange} placeholder="Home Town" className="border p-2 mb-2 w-full" />
       <input name="homeCountry" value={formData.homeCountry} onChange={handleChange} placeholder="Home Country" className="border p-2 mb-2 w-full" />
+      <select name="maritalStatus" value={formData.maritalStatus} onChange={handleChange} className="border p-2 mb-2 w-full">
+        <option value="SINGLE">SINGLE</option>
+        <option value="MARRIED">MARRIED</option>
+        <option value="DIVORCED">DIVORCED</option>
+        <option value="SEPARATED">SEPARATED</option>
+        <option value="WIDOWED">WIDOWED</option>
+        <option value="IN_A_RELATIONSHIP">IN A RELATIONSHIP</option>
+        <option value="ENGAGED">ENGAGED</option>
+        <option value="OPEN_RELATIONSHIP">OPEN RELATIONSHIP</option>
+        <option value="COMPLICATED">COMPLICATED</option>
+        <option value="PREFER_NOT_TO_SAY">PREFER NOT TO SAY</option>
+      </select>
       <input name="jobTitle" value={formData.jobTitle} onChange={handleChange} placeholder="Job Title" className="border p-2 mb-2 w-full" />
       <input name="education" value={formData.education} onChange={handleChange} placeholder="Education" className="border p-2 mb-2 w-full" />
       <input name="collegeUniversity" value={formData.collegeUniversity} onChange={handleChange} placeholder="College/University" className="border p-2 mb-2 w-full" />

@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { register, verifyOtp } from '../../api/authApi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-
+import { Link } from 'react-router-dom';
 const Register: React.FC = () => {
   const [formData, setFormData] = useState({
     fullName: '',
@@ -102,6 +102,10 @@ const Register: React.FC = () => {
             <button type="submit" className="btn btn-primary w-full">
               Register
             </button>
+            <div className="mt-2 text-center">
+              <p>Already have an account?</p>
+              <Link to="/login" className="text-gray-500 hover:underline hover:text-blue-500">Login</Link>
+            </div>
           </form>
         ) : (
           <form onSubmit={handleOtpSubmit} className="space-y-4">

@@ -4,6 +4,7 @@ import { login } from '../../api/authApi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { Link } from 'react-router-dom';
+import GoogleLoginButton from './GoogleLoginButton';
 
 const Login: React.FC = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -16,7 +17,7 @@ const Login: React.FC = () => {
       authLogin(token);
       navigate('/');
     },
-    onError: (error) => alert(`Login failed: ${error.message}`),
+    onError: (error: any) => alert(`Login failed: ${error.message}`),
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,12 +30,12 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="card max-w-md mx-auto">
+    <div className="container mx-auto p-4 min-h-screen flex items-center justify-center">
+      <div className="card max-w-md w-full">
         <h1 className="text-2xl font-bold mb-4 text-center">Login</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium">Email</label>
+            <label className="block text-sm font-medium text-gray-700">Email</label>
             <input
               type="email"
               name="email"
@@ -45,7 +46,7 @@ const Login: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium">Password</label>
+            <label className="block text-sm font-medium text-gray-700">Password</label>
             <input
               type="password"
               name="password"
@@ -59,11 +60,13 @@ const Login: React.FC = () => {
             Login
           </button>
         </form>
+        <GoogleLoginButton />
         <div className="mt-4 text-center">
-          <Link to="/forgot-password" className="text-blue-500 hover:underline">Forgot Password?</Link>
+          <Link to="/forgot-password" className="text-gray-500 hover:underline hover:text-blue-500">Forgot Password?</Link>
         </div>
         <div className="mt-2 text-center">
-          <Link to="/register" className="text-blue-500 hover:underline">Don't have an account? Register</Link>
+          <p>Don't have an account?</p>
+          <Link to="/register" className="text-gray-500 hover:underline hover:text-blue-500">Register</Link>
         </div>
       </div>
     </div>

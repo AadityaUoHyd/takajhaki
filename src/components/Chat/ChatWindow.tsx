@@ -1,40 +1,58 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getChatHistory } from '../../api/chatApi';
-import { useWebSocket } from '../../hooks/useWebSocket';
+import React, { useEffect, useState } from 'react';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
-interface ChatWindowProps {
-  matchId: number;
-}
-
-const ChatWindow: React.FC<ChatWindowProps> = ({ matchId }) => {
+const ChatWindow: React.FC<{ userId: number; recipientId: number }> = ({ userId, recipientId }) => {
+  const [messages, setMessages] = useState<string[]>([]);
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState<any[]>([]);
-  const { sendMessage } = useWebSocket(matchId, (msg) => setMessages((prev) => [...prev, msg]));
+  const [client, setClient] = useState<Client | null>(null);
 
-  const { data } = useQuery({
-    queryKey: ['chat', matchId],
-    queryFn: () => getChatHistory(matchId),
-  });
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const stompClient = new Client({
+      webSocketFactory: () => new SockJS(`${import.meta.env.VITE_API_URL}/ws/chat`),
+      connectHeaders: { Authorization: `Bearer ${token}` },
+      onConnect: () => {
+        stompClient.subscribe(`/topic/messages/${userId}`, (msg) => {
+          setMessages((prev) => [...prev, msg.body]);
+        });
+      },
+    });
+    stompClient.activate();
+    setClient(stompClient);
 
-  React.useEffect(() => {
-    if (data) {
-      setMessages(data);
+    return () => {
+      stompClient.deactivate();
+    };
+  }, [userId]);
+
+  const sendMessage = () => {
+    if (client && message) {
+      client.publish({
+        destination: `/app/chat/${recipientId}`,
+        body: JSON.stringify({ senderId: userId, content: message }),
+      });
+      setMessage('');
     }
-  }, [data]);
-
-  const handleSend = () => {
-    sendMessage('/app/chat', { matchId, message }); // Adjust structure
-    setMessage('');
   };
 
   return (
-    <div className="p-4">
-      {messages.map((msg) => (
-        <p key={msg.id}>{msg.content}</p>
-      ))}
-      <input value={message} onChange={(e) => setMessage(e.target.value)} className="border p-2" />
-      <button onClick={handleSend} className="bg-blue-500 text-white p-2">Send</button>
+    <div className="card p-4">
+      <div className="h-64 overflow-y-auto mb-4">
+        {messages.map((msg, i) => (
+          <p key={i}>{msg}</p>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="input flex-1"
+          placeholder="Type a message..."
+        />
+        <button onClick={sendMessage} className="btn btn-primary">Send</button>
+      </div>
     </div>
   );
 };
