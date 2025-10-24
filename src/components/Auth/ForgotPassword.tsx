@@ -38,12 +38,12 @@ const ForgotPassword: React.FC = () => {
         />
         <button
           type="submit"
-          className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 mb-4"
+          className="w-full bg-purple-600 text-white p-2 rounded hover:bg-purple-700 mb-4"
         >
           Send OTP
         </button>
          Know your password?&nbsp;
-        <Link to="/login" className="text-gray-500 hover:underline hover:text-blue-500 justify-center">Login</Link>
+        <Link to="/login" className="text-gray-500 hover:underline hover:text-purple-500 justify-center">Login</Link>
         {message && <p className="text-sm text-center text-gray-700 m-2 p-2">{message}</p>}
       </form>
     </div>

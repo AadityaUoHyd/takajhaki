@@ -22,14 +22,21 @@ export const useAuth = () => {
     }
   }, []);
 
-  const login = (token: string) => {
-    localStorage.setItem('token', token);
-    axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    axiosInstance.get('/users/me')
-      .then(response => {
-        setUser(response.data);
-        setIsLoggedIn(true);
-      });
+  const login = (token: string): Promise<boolean> => {
+    return new Promise((resolve) => {
+      localStorage.setItem('token', token);
+      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      axiosInstance.get('/users/me')
+        .then(response => {
+          setUser(response.data);
+          setIsLoggedIn(true);
+          resolve(true);
+        })
+        .catch(() => {
+          setIsLoggedIn(false);
+          resolve(false);
+        });
+    });
   };
 
   const logout = async () => {

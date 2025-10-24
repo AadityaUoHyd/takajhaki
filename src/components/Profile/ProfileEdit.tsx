@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { updateProfile } from '../../api/userApi';
-import { getCurrentUser } from '../../api/userApi';
+import { updateProfile, getCurrentUser } from '../../api/userApi';
 import { type ProfileUpdateDto } from '../../types/User';
 
 const ProfileEdit: React.FC = () => {
@@ -9,7 +8,7 @@ const ProfileEdit: React.FC = () => {
   const [formData, setFormData] = useState<ProfileUpdateDto>({
     fullName: '',
     description: '',
-    maritalStatus:'SINGLE',
+    maritalStatus: 'SINGLE',
     currentCity: '',
     currentCountry: '',
     homeTown: '',
@@ -78,60 +77,274 @@ const ProfileEdit: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4">
-      <input name="fullName" value={formData.fullName} onChange={handleChange} placeholder="Full Name" className="border p-2 mb-2 w-full" />
-      <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Description (max 100 words)" className="border p-2 mb-2 w-full" />
-      <input name="currentCity" value={formData.currentCity} onChange={handleChange} placeholder="Current City" className="border p-2 mb-2 w-full" />
-      <input name="currentCountry" value={formData.currentCountry} onChange={handleChange} placeholder="Current Country" className="border p-2 mb-2 w-full" />
-      <input name="homeTown" value={formData.homeTown} onChange={handleChange} placeholder="Home Town" className="border p-2 mb-2 w-full" />
-      <input name="homeCountry" value={formData.homeCountry} onChange={handleChange} placeholder="Home Country" className="border p-2 mb-2 w-full" />
-      <select name="maritalStatus" value={formData.maritalStatus} onChange={handleChange} className="border p-2 mb-2 w-full">
-        <option value="SINGLE">SINGLE</option>
-        <option value="MARRIED">MARRIED</option>
-        <option value="DIVORCED">DIVORCED</option>
-        <option value="SEPARATED">SEPARATED</option>
-        <option value="WIDOWED">WIDOWED</option>
-        <option value="IN_A_RELATIONSHIP">IN A RELATIONSHIP</option>
-        <option value="ENGAGED">ENGAGED</option>
-        <option value="OPEN_RELATIONSHIP">OPEN RELATIONSHIP</option>
-        <option value="COMPLICATED">COMPLICATED</option>
-        <option value="PREFER_NOT_TO_SAY">PREFER NOT TO SAY</option>
-      </select>
-      <input name="jobTitle" value={formData.jobTitle} onChange={handleChange} placeholder="Job Title" className="border p-2 mb-2 w-full" />
-      <input name="education" value={formData.education} onChange={handleChange} placeholder="Education" className="border p-2 mb-2 w-full" />
-      <input name="collegeUniversity" value={formData.collegeUniversity} onChange={handleChange} placeholder="College/University" className="border p-2 mb-2 w-full" />
-      <select name="gender" value={formData.gender} onChange={handleChange} className="border p-2 mb-2 w-full">
-        <option value="MALE">Male</option>
-        <option value="FEMALE">Female</option>
-        <option value="OTHERS">Others</option>
-      </select>
-      <select name="genderPreference" value={formData.genderPreference} onChange={handleChange} className="border p-2 mb-2 w-full">
-        <option value="STRAIGHT">Straight</option>
-        <option value="LESBIAN">Lesbian</option>
-        <option value="GAY">Gay</option>
-      </select>
-      <div className="mb-2">
-        <label>Communication Languages (max 5):</label>
-        <input type="text" onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { const value = e.currentTarget.value; handleArrayChange('communicationLanguages', value); e.currentTarget.value = ''; } }} className="border p-2 w-full" />
-        {formData.communicationLanguages.map((lang, index) => (
-          <span key={index} className="mr-2">{lang} <button type="button" onClick={() => removeFromArray('communicationLanguages', index)}>x</button></span>
-        ))}
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-2xl p-8 border border-gray-200 overflow-hidden"
+    >
+      <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">Edit Profile</h2>
+
+      <div className="space-y-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+            <input
+              name="fullName"
+              value={formData.fullName}
+              onChange={handleChange}
+              placeholder="Enter your full name"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Marital Status</label>
+            <select
+              name="maritalStatus"
+              value={formData.maritalStatus}
+              onChange={handleChange}
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            >
+              <option value="SINGLE">Single</option>
+              <option value="MARRIED">Married</option>
+              <option value="DIVORCED">Divorced</option>
+              <option value="SEPARATED">Separated</option>
+              <option value="WIDOWED">Widowed</option>
+              <option value="IN_A_RELATIONSHIP">In a Relationship</option>
+              <option value="ENGAGED">Engaged</option>
+              <option value="OPEN_RELATIONSHIP">Open Relationship</option>
+              <option value="COMPLICATED">Complicated</option>
+              <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">Description (max 100 words)</label>
+          <textarea
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            placeholder="Tell us about yourself..."
+            className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full h-32 resize-none transition-all duration-300 shadow-sm"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Current City</label>
+            <input
+              name="currentCity"
+              value={formData.currentCity}
+              onChange={handleChange}
+              placeholder="e.g., New York"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Current Country</label>
+            <input
+              name="currentCountry"
+              value={formData.currentCountry}
+              onChange={handleChange}
+              placeholder="e.g., USA"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Home Town</label>
+            <input
+              name="homeTown"
+              value={formData.homeTown}
+              onChange={handleChange}
+              placeholder="e.g., Smallville"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Home Country</label>
+            <input
+              name="homeCountry"
+              value={formData.homeCountry}
+              onChange={handleChange}
+              placeholder="e.g., Canada"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Job Title</label>
+            <input
+              name="jobTitle"
+              value={formData.jobTitle}
+              onChange={handleChange}
+              placeholder="e.g., Software Engineer"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Education</label>
+            <input
+              name="education"
+              value={formData.education}
+              onChange={handleChange}
+              placeholder="e.g., Bachelor's Degree"
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">College/University</label>
+          <input
+            name="collegeUniversity"
+            value={formData.collegeUniversity}
+            onChange={handleChange}
+            placeholder="e.g., Harvard University"
+            className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
+            <select
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            >
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHERS">Others</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Gender Preference</label>
+            <select
+              name="genderPreference"
+              value={formData.genderPreference}
+              onChange={handleChange}
+              className="border border-gray-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full transition-all duration-300 shadow-sm"
+            >
+              <option value="STRAIGHT">Straight</option>
+              <option value="LESBIAN">Lesbian</option>
+              <option value="GAY">Gay</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Array Inputs */}
+        <div className="space-y-8">
+          <div>
+            <label className="block font-semibold text-gray-700 mb-3 text-lg">Communication Languages (max 5)</label>
+            <input
+              type="text"
+              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                if (e.key === 'Enter') {
+                  const value = e.currentTarget.value;
+                  handleArrayChange('communicationLanguages', value);
+                  e.currentTarget.value = '';
+                }
+              }}
+              placeholder="Press Enter to add (e.g., English)"
+              className="border border-gray-300 rounded-xl p-4 w-full focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 shadow-sm"
+            />
+            <div className="flex flex-wrap gap-3 mt-4">
+              {formData.communicationLanguages.map((lang, index) => (
+                <span
+                  key={index}
+                  className="bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm flex items-center shadow-md"
+                >
+                  {lang}
+                  <button
+                    type="button"
+                    onClick={() => removeFromArray('communicationLanguages', index)}
+                    className="ml-3 text-red-500 hover:text-red-700 font-bold transition-all duration-300"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-gray-700 mb-3 text-lg">Qualities Possessed (max 5)</label>
+            <input
+              type="text"
+              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                if (e.key === 'Enter') {
+                  const value = e.currentTarget.value;
+                  handleArrayChange('qualitiesPossessed', value);
+                  e.currentTarget.value = '';
+                }
+              }}
+              placeholder="Press Enter to add (e.g., Kind)"
+              className="border border-gray-300 rounded-xl p-4 w-full focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 shadow-sm"
+            />
+            <div className="flex flex-wrap gap-3 mt-4">
+              {formData.qualitiesPossessed.map((q, index) => (
+                <span
+                  key={index}
+                  className="bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm flex items-center shadow-md"
+                >
+                  {q}
+                  <button
+                    type="button"
+                    onClick={() => removeFromArray('qualitiesPossessed', index)}
+                    className="ml-3 text-red-500 hover:text-red-700 font-bold transition-all duration-300"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-gray-700 mb-3 text-lg">Qualities Looking For (max 5)</label>
+            <input
+              type="text"
+              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                if (e.key === 'Enter') {
+                  const value = e.currentTarget.value;
+                  handleArrayChange('qualitiesLookingFor', value);
+                  e.currentTarget.value = '';
+                }
+              }}
+              placeholder="Press Enter to add (e.g., Humorous)"
+              className="border border-gray-300 rounded-xl p-4 w-full focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 shadow-sm"
+            />
+            <div className="flex flex-wrap gap-3 mt-4">
+              {formData.qualitiesLookingFor.map((q, index) => (
+                <span
+                  key={index}
+                  className="bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-sm flex items-center shadow-md"
+                >
+                  {q}
+                  <button
+                    type="button"
+                    onClick={() => removeFromArray('qualitiesLookingFor', index)}
+                    className="ml-3 text-red-500 hover:text-red-700 font-bold transition-all duration-300"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={mutation.isPending}
+          className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold py-4 rounded-xl shadow-lg transition-all duration-300 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 mt-4"
+        >
+          {mutation.isPending ? 'Updating...' : 'Update Profile'}
+        </button>
       </div>
-      <div className="mb-2">
-        <label>Qualities Possessed (max 5):</label>
-        <input type="text" onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { const value = e.currentTarget.value; handleArrayChange('qualitiesPossessed', value); e.currentTarget.value = ''; } }} className="border p-2 w-full" />
-        {formData.qualitiesPossessed.map((q, index) => (
-          <span key={index} className="mr-2">{q} <button type="button" onClick={() => removeFromArray('qualitiesPossessed', index)}>x</button></span>
-        ))}
-      </div>
-      <div className="mb-2">
-        <label>Qualities Looking For (max 5):</label>
-        <input type="text" onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { const value = e.currentTarget.value; handleArrayChange('qualitiesLookingFor', value); e.currentTarget.value = ''; } }} className="border p-2 w-full" />
-        {formData.qualitiesLookingFor.map((q, index) => (
-          <span key={index} className="mr-2">{q} <button type="button" onClick={() => removeFromArray('qualitiesLookingFor', index)}>x</button></span>
-        ))}
-      </div>
-      <button type="submit" className="bg-blue-500 text-white p-2">Update Profile</button>
     </form>
   );
 };

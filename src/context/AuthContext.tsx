@@ -9,7 +9,7 @@ const axiosInstance = axios.create({
 type AuthContextType = {
   isLoggedIn: boolean;
   user: User | null;
-  login: (token: string) => void;
+  login: (token: string) => Promise<boolean>;
   logout: () => void;
 };
 
@@ -32,14 +32,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const login = (token: string) => {
-    localStorage.setItem('token', token);
-    axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    axiosInstance.get('/users/me')
-      .then(response => {
+  const login = async (token: string): Promise<boolean> => {
+    try {
+      localStorage.setItem('token', token);
+      axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      const response = await axiosInstance.get('/users/me');
+      if (response.data) {
         setUser(response.data);
         setIsLoggedIn(true);
-      });
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Failed to fetch user data:', error);
+      logout();
+      return false;
+    }
   };
 
   const logout = async () => {
@@ -68,7 +76,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const useAuth = () => {
+export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
